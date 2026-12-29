@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" role="img" aria-labelledby="refTitle refDesc">
+  <title id="refTitle">终态参考图 · 边缘节点资源预热</title>
+  <desc id="refDesc">环形闭合、六段阶段条全满、百分比 100.0% 的完成态。</desc>
+  <rect width="1120" height="600" fill="#141229"/>
+  <text x="24" y="60" font-size="32" font-weight="650" fill="#F1EEFF">边缘节点资源预热</text>
+  <text x="24" y="90" font-size="17" fill="#ABA5D6">加载动画 · Visual Coding SVG 与动画 · 困难</text>
+  <rect x="24" y="112" width="1072" height="384" rx="18" fill="#1E1B3C" stroke="#37326A"/>
+  <g transform="translate(244 284)">
+    <circle r="118" cx="0" cy="0" fill="none" stroke="#2F2A5A" stroke-width="18"/>
+    <circle r="118" cx="0" cy="0" fill="none" stroke="#FF6FAE" stroke-width="18"/>
+  </g>
+  <text x="244" y="284" text-anchor="middle" dominant-baseline="central" fill="#F1EEFF"><tspan font-size="56" font-weight="700">100.0</tspan><tspan font-size="19" font-weight="600" fill="#ABA5D6">%</tspan></text>
+  <circle cx="94" cy="464" r="5" fill="#FF6FAE"/>
+  <text x="109" y="470" font-size="19" fill="#ABA5D6">预热完毕 · 环形闭合 · 100.0%</text>
+  <text x="420" y="221" font-size="11" letter-spacing="0.8" fill="#8F89BD">阶段条 · 六段按中位耗时排布</text>
+  <rect x="420" y="232" width="59" height="34" rx="6" fill="#8C7BFF"/>
+  <text x="420" y="292" font-size="17" fill="#ABA5D6">探测</text>
+  <rect x="493" y="232" width="79" height="34" rx="6" fill="#A276FF"/>
+  <text x="493" y="292" font-size="17" fill="#ABA5D6">选路</text>
+  <rect x="586" y="232" width="140" height="34" rx="6" fill="#BA72FB"/>
+  <text x="586" y="292" font-size="17" fill="#ABA5D6">分片</text>
+  <rect x="740" y="232" width="83" height="34" rx="6" fill="#D06FEF"/>
+  <text x="740" y="292" font-size="17" fill="#ABA5D6">验签</text>
+  <rect x="837" y="232" width="104" height="34" rx="6" fill="#E96FD6"/>
+  <text x="837" y="292" font-size="17" fill="#ABA5D6">建索引</text>
+  <rect x="955" y="232" width="69" height="34" rx="6" fill="#FF73B4"/>
+  <text x="955" y="292" font-size="17" fill="#ABA5D6">预热</text>
+  <text x="420" y="347" font-size="11" letter-spacing="0.8" fill="#8F89BD">已播</text>
+  <text x="420" y="373" font-size="19" fill="#F1EEFF">6.12 s</text>
+  <text x="524" y="347" font-size="11" letter-spacing="0.8" fill="#8F89BD">总时长</text>
+  <text x="524" y="373" font-size="19" fill="#F1EEFF">6.12 s</text>
+  <text x="628" y="347" font-size="11" letter-spacing="0.8" fill="#8F89BD">预计剩余</text>
+  <text x="628" y="373" font-size="19" fill="#F1EEFF">0.00 s</text>
+  <text x="732" y="347" font-size="11" letter-spacing="0.8" fill="#8F89BD">倍速</text>
+  <text x="732" y="373" font-size="19" fill="#F1EEFF">1×</text>
+  <rect x="24" y="512" width="84" height="40" rx="10" fill="#FF6FAE"/>
+  <text x="66" y="538" text-anchor="middle" font-size="17" font-weight="600" fill="#1A0F1F">播放</text>
+  <rect x="124" y="512" width="50" height="40" rx="10" fill="#292552" stroke="#FF6FAE"/>
+  <text x="149" y="538" text-anchor="middle" font-size="17" fill="#FF6FAE">1×</text>
+  <rect x="180" y="512" width="50" height="40" rx="10" fill="#1E1B3C" stroke="#37326A"/>
+  <text x="205" y="538" text-anchor="middle" font-size="17" fill="#F1EEFF">2×</text>
+  <rect x="236" y="512" width="50" height="40" rx="10" fill="#1E1B3C" stroke="#37326A"/>
+  <text x="261" y="538" text-anchor="middle" font-size="17" fill="#F1EEFF">4×</text>
+  <text x="1096" y="538" text-anchor="end" font-size="17" fill="#8F89BD">点击阶段段跳到该阶段起点 · 悬停阶段段看耗时与占比</text>
+</svg>

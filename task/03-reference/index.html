@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>边缘节点资源预热 · 加载动画 · Visual Coding SVG 与动画 · 困难</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/loader.css">
+</head>
+<body data-phase="idle">
+<main class="wrap">
+  <header class="head">
+    <h1>边缘节点资源预热</h1>
+    <p class="sub">加载动画 · Visual Coding SVG 与动画 · 困难</p>
+  </header>
+
+  <section class="card" aria-label="资源预热进度">
+    <div class="stage">
+      <div class="ring-col">
+        <svg id="ring" class="ring" width="296" height="296" viewBox="0 0 296 296" role="img" aria-label="环形进度"></svg>
+        <p class="status"><span class="dot" aria-hidden="true"></span><span id="statusText">待机 · 尚未预热 · 0.0%</span></p>
+      </div>
+      <div class="bar-col">
+        <p class="cap">阶段条 · 六段按中位耗时排布</p>
+        <svg id="bar" class="bar" width="604" height="78" viewBox="0 0 604 78" role="group" aria-label="六段阶段条"></svg>
+        <dl class="reads">
+          <div class="read"><dt>已播</dt><dd id="rElapsed">0.00 s</dd></div>
+          <div class="read"><dt>总时长</dt><dd id="rTotal"></dd></div>
+          <div class="read"><dt>预计剩余</dt><dd id="rRemain">0.00 s</dd></div>
+          <div class="read"><dt>倍速</dt><dd id="rRate">1×</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="controls" aria-label="播放控制">
+    <button id="btnPlay" class="btn primary" type="button">播放</button>
+    <div class="rates" role="group" aria-label="倍速">
+      <button class="btn rate" type="button" data-rate="1" aria-pressed="true">1×</button>
+      <button class="btn rate" type="button" data-rate="2" aria-pressed="false">2×</button>
+      <button class="btn rate" type="button" data-rate="4" aria-pressed="false">4×</button>
+    </div>
+    <p class="hint">点击阶段段跳到该阶段起点 · 悬停阶段段看耗时与占比</p>
+  </section>
+</main>
+
+<script src="src/clock.js"></script>
+<script src="src/arc.js"></script>
+<script src="src/segments.js"></script>
+<script>
+/* 总控：把环形与阶段条的动画收成一组，统一做播放、暂停、倍速与跳转，
+ * 并把时间换算成百分比、状态文案与读数。页面打开即为初始态（进度 0，全部为空）。 */
+(function () {
+  'use strict';
+
+  var clock = window.__WARM_CLOCK__;
+  var total = clock.total;
+  var btnPlay = document.getElementById('btnPlay');
+  var rateButtons = Array.prototype.slice.call(document.querySelectorAll('.btn.rate'));
+  var statusText = document.getElementById('statusText');
+  var rElapsed = document.getElementById('rElapsed');
+  var rTotal = document.getElementById('rTotal');
+  var rRemain = document.getElementById('rRemain');
+  var rRate = document.getElementById('rRate');
+
+  var arc = window.WarmArc.create(document.getElementById('ring'), clock);
+  var segs = window.WarmSegments.create(document.getElementById('bar'), clock, {
+    host: document.body,
+    ring: document.getElementById('ring'),
+    onJump: function (index) { seek(clock.stages[index].start); }
+  });
+  var anims = arc.animations.concat(segs.animations);
+
+  var rate = 1;
+  var playing = false;
+  var shown = {};
+
+  function each(fn) { anims.forEach(fn); }
+
+  function now() {
+    var t = Number(anims[0].currentTime);
+    return isFinite(t) ? Math.max(0, Math.min(total, t)) : 0;
+  }
+
+  function phase() {
+    var t = now();
+    if (t >= total) { return 'done'; }
+    if (playing) { return 'running'; }
+    return t <= 0 ? 'idle' : 'paused';
+  }
+
+  function seek(ms) {
+    var t = Math.max(0, Math.min(total, Number(ms) || 0));
+    each(function (a) { a.currentTime = t; });
+    if (playing) { each(function (a) { a.play(); }); }
+    sync();
+  }
+
+  function play() {
+    if (now() >= total) { seek(0); }
+    playing = true;
+    each(function (a) { a.play(); });
+    sync();
+  }
+
+  function pause() {
+    playing = false;
+    each(function (a) { a.pause(); });
+    sync();
+  }
+
+  function setRate(value) {
+    rate = value;
+    each(function (a) { a.playbackRate = value; });
+    sync();
+  }
+
+  function put(node, key, text) {
+    if (shown[key] !== text) {
+      shown[key] = text;
+      node.textContent = text;
+    }
+  }
+
+  function sync() {
+    var t = now();
+    var state = phase();
+    var percent = t / total * 100;
+    var percentText = percent.toFixed(1);
+    var label = clock.stages[clock.locate(t).index].label;
+
+    arc.setPercent(percent);
+    put(statusText, 'status',
+      state === 'idle' ? '待机 · 尚未预热 · 0.0%'
+        : state === 'done' ? '预热完毕 · 环形闭合 · 100.0%'
+          : (state === 'running' ? '进行中 · ' : '冻结 · ') + label + ' · ' + percentText + '%');
+    put(btnPlay, 'button', state === 'running' ? '暂停' : '播放');
+    put(rElapsed, 'elapsed', (t / 1000).toFixed(2) + ' s');
+    put(rRemain, 'remain', ((total - t) / rate / 1000).toFixed(2) + ' s');
+    put(rRate, 'rate', rate + '×');
+    if (shown.phase !== state) {
+      shown.phase = state;
+      document.body.setAttribute('data-phase', state);
+    }
+    rateButtons.forEach(function (button) {
+      var on = Number(button.getAttribute('data-rate')) === rate;
+      var value = on ? 'true' : 'false';
+      if (button.getAttribute('aria-pressed') !== value) { button.setAttribute('aria-pressed', value); }
+    });
+  }
+
+  function snapshot() {
+    var t = now();
+    var ring = arc.read();
+    return {
+      t: t,
+      wall: Number(document.timeline.currentTime),
+      perf: performance.now(),
+      rate: rate,
+      phase: phase(),
+      playState: anims[0].playState,
+      startTime: anims[0].startTime,
+      playbackRate: anims[0].playbackRate,
+      stageIndex: clock.locate(t).index,
+      arc: ring,
+      widths: segs.read(),
+      percentText: ring.percentText,
+      statusText: statusText.textContent,
+      buttonText: btnPlay.textContent,
+      elapsedText: rElapsed.textContent,
+      totalText: rTotal.textContent,
+      remainText: rRemain.textContent,
+      rateText: rRate.textContent,
+      pressed: rateButtons.map(function (button) { return button.getAttribute('aria-pressed'); })
+    };
+  }
+
+  btnPlay.addEventListener('click', function () {
+    if (playing) { pause(); } else { play(); }
+  });
+  rateButtons.forEach(function (button) {
+    button.addEventListener('click', function () { setRate(Number(button.getAttribute('data-rate'))); });
+  });
+
+  function frame() {
+    if (playing && now() >= total) { playing = false; }
+    sync();
+    window.requestAnimationFrame(frame);
+  }
+
+  // 初始态：全部动画停在 0。
+  each(function (a) { a.pause(); a.currentTime = 0; });
+  rTotal.textContent = (total / 1000).toFixed(2) + ' s';
+  sync();
+  window.requestAnimationFrame(frame);
+
+  // 判定与调试接口：renderAt(ms) 把时间线冻结在指定时刻并同步刷新读数。
+  window.__WARM__ = {
+    total: total,
+    stages: clock.stages,
+    play: play,
+    pause: pause,
+    setRate: setRate,
+    seek: seek,
+    renderAt: function (ms) {
+      playing = false;
+      each(function (a) { a.pause(); });
+      seek(ms);
+      return snapshot();
+    },
+    snapshot: snapshot
+  };
+}());
+</script>
+</body>
+</html>
